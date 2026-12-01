@@ -1,0 +1,1 @@
+First summative PHYS20035: Computational Physics and Data Science exercise, containing an exploration of how numerical methods can be used tocalculate gravitational potential, acceleration and orbits in 2D and 3D. Includes comparison with analytical results where applicable, and a report detailing the processes, code and results.
