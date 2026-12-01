@@ -146,7 +146,11 @@ else:
                 gy_results[i, j] = gy
 
     else:
-        raise ValueError("Vectorised method does not work with circle.")
+        raise ValueError("Vectorised method cannot resolve centre of circle.")
+
+# Analytical point mass potential
+phi_point = -G * M_E / np.sqrt(obs_x_grid**2 + obs_y_grid**2 + obs_z**2)
+percentage_error = (np.abs((phi_results - phi_point) / phi_point) * 100)
 
 # Potential plotting
 plt.contourf(obs_x_grid,
@@ -154,7 +158,7 @@ plt.contourf(obs_x_grid,
              phi_results,
              levels=150,
              cmap="viridis")
-plt.colorbar(label="Gravitational potential")
+plt.colorbar(label="Gravitational potential (J/kg)")
 plt.xlabel("x (m)")
 plt.ylabel("y (m)")
 plt.title("Gravitational Potential")
@@ -165,6 +169,22 @@ plt.quiver(obs_x_grid,
            gx_results,
            gy_results,
            color="w")
+
+# Point mass difference plotting
+plt.figure()
+
+plt.contourf(
+    obs_x_grid,
+    obs_y_grid,
+    percentage_error,
+    levels=np.arange(0, 101, 2),
+    cmap="plasma",
+)
+
+plt.colorbar(label="Percentage error (%)")
+plt.xlabel("x (m)")
+plt.ylabel("y (m)")
+plt.title("Percentage Difference from Point Mass Potential")
 
 print("Time taken: {}".format(time.perf_counter() - start_time))
 plt.show()

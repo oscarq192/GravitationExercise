@@ -44,29 +44,39 @@ results = si.solve_ivp(
     method='RK45',
     t_eval=t_eval,
     args=(G, M_E),
-    rtol=1e-8,
+    rtol=1e-2,
     atol=1e-1
 )
 
 # Orbital energy conservation check
-v_squared = results.y[2] ** 2 + results.y[3] ** 2
-r = np.sqrt(results.y[0] ** 2 + results.y[1] ** 2)
-energy = 0.5 * M_M * v_squared - (G * M_E * M_M) / r
+x_results, y_results, v_x_results, v_y_results = results.y
+
+speed = np.sqrt(v_x_results ** 2 + v_y_results ** 2)
+r = np.sqrt(x_results ** 2 + y_results ** 2)
+energy = 0.5 * M_M * speed ** 2 - (G * M_E * M_M) / r
+fractional_energy = (energy - energy[0]) / np.abs(energy[0])
+
+# Orbital angular momentum check
+L = M_M * (x_results * v_y_results - y_results * v_x_results)
+fractional_l = (L - L[0]) / np.abs(L[0])
 
 # Plotting
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 6))
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(6, 12))
 
 ax1.set_aspect("equal")
 ax1.set_xlabel("x coordinate of Moon (m)")
 ax1.set_ylabel("y coordinate of Moon (m)")
 ax1.set_title("Orbit of the Moon around the Earth")
-ax1.plot(results.y[0], results.y[1], label="Moon")
-ax1.plot(0, 0, "ro")
+ax1.plot(x_results, y_results, label="Moon")
+ax1.plot(0, 0, "ro", label="Earth")
+ax1.legend()
 
 ax2.set_xlabel("Time (s)")
-ax2.set_ylabel("Energy (J)")
-ax2.set_title("Energy Conservation")
-ax2.plot(results.t, energy, label="Energy", color="orange")
+ax2.set_ylabel("Fractional Change")
+ax2.set_title("Energy and Angular Momentum Conservation")
+ax2.plot(results.t, fractional_energy, label="Energy", color="orange")
+ax2.plot(results.t, fractional_l, label="Angular Momentum", color="purple")
+ax2.legend()
+ax2.set_box_aspect(1)
 
-plt.legend()
 plt.show()
